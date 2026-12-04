@@ -1,7 +1,7 @@
 /* Copyright © 2024 Richard Rodger, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Seneca from 'seneca'
 import type {} from '@seneca/entity'
@@ -14,7 +14,7 @@ type AuditRecord = { meta: any; msg: Record<string, any> }
 
 describe('audit', () => {
   test('happy', async () => {
-    expect(Audit).exist()
+    assert.ok(null != Audit)
 
     const seneca = Seneca({ legacy: false }).test().use(Audit)
     await seneca.ready()
@@ -28,7 +28,7 @@ describe('audit', () => {
   test('basic', async () => {
     const seneca = Seneca({ legacy: false }).test().use(Audit)
     await seneca.ready()
-    expect(seneca.find_plugin('Audit')).exist()
+    assert.ok(null != seneca.find_plugin('Audit'))
   })
 
   test('intercept', async () => {
@@ -76,37 +76,37 @@ describe('audit', () => {
 
     await seneca.ready()
 
-    expect(await seneca.post('c:1', { x: 2, z: 3 })).equal({ x: 1.5 })
+    assert.deepEqual(await seneca.post('c:1', { x: 2, z: 3 }), { x: 1.5 })
 
     // Not intercepted.
-    expect(await seneca.post('d:1', { x: 4 })).equal({ x: 4 })
+    assert.deepEqual(await seneca.post('d:1', { x: 4 }), { x: 4 })
 
     // Include '*' with exclude.
-    expect(await seneca.post('a:1', { x: 5, y: 6, w: 7 })).equal({ x: 6 })
+    assert.deepEqual(await seneca.post('a:1', { x: 5, y: 6, w: 7 }), { x: 6 })
 
     const msgs = records.map((r) => r.msg)
-    expect(msgs.length).equal(5)
+    assert.equal(msgs.length, 5)
 
     // Only the include list is recorded.
-    expect(msgs[0]).equal({ c: 1, x: 2 })
+    assert.deepEqual(msgs[0], { c: 1, x: 2 })
 
     // Calls made inside the prior action are recorded.
-    expect(msgs[1].a).equal(1)
-    expect(msgs[1].x).equal(3)
-    expect(msgs[2]).equal({ b: 1, x: 3 })
-    expect(msgs[3].a).equal(1)
-    expect(msgs[3].x).equal(3)
+    assert.equal(msgs[1].a, 1)
+    assert.equal(msgs[1].x, 3)
+    assert.deepEqual(msgs[2], { b: 1, x: 3 })
+    assert.equal(msgs[3].a, 1)
+    assert.equal(msgs[3].x, 3)
 
-    expect(msgs[4].a).equal(1)
-    expect(msgs[4].x).equal(5)
-    expect(msgs[4].w).equal(7)
-    expect(msgs[4].y).not.exist()
+    assert.equal(msgs[4].a, 1)
+    assert.equal(msgs[4].x, 5)
+    assert.equal(msgs[4].w, 7)
+    assert.ok(null == msgs[4].y)
 
     for (const r of records) {
-      expect(r.meta.pattern).string()
+      assert.equal(typeof r.meta.pattern, 'string')
     }
 
-    expect(seneca.export('Audit/raw')().active).equal(true)
+    assert.equal(seneca.export('Audit/raw')().active, true)
   })
 
   test('inactive', async () => {
@@ -128,8 +128,8 @@ describe('audit', () => {
 
     await seneca.ready()
 
-    expect(await seneca.post('a:1', { x: 1 })).equal({ x: 2 })
-    expect(records.length).equal(0)
+    assert.deepEqual(await seneca.post('a:1', { x: 1 }), { x: 2 })
+    assert.equal(records.length, 0)
   })
 
   test('ignore', async () => {
@@ -156,14 +156,14 @@ describe('audit', () => {
 
     await seneca.ready()
 
-    expect(seneca.find_plugin('Audit')?.options.ignore.length).equal(4)
+    assert.equal(seneca.find_plugin('Audit')?.options.ignore.length, 4)
 
     await seneca.post('a:1', { x: 1 })
     await seneca.post('a:1', { x: 2 })
     await seneca.post('a:1', { x: 3 })
     await seneca.post('a:1', { x: 4 })
 
-    expect(records.map((r) => r.msg)).equal([
+    assert.deepEqual(records.map((r) => r.msg), [
       { a: 1, x: 1 },
       { a: 1, x: 4 },
     ])
@@ -172,14 +172,14 @@ describe('audit', () => {
   test('ignore-default', async () => {
     const seneca = Seneca({ legacy: false }).test().use(Audit)
     await seneca.ready()
-    expect(seneca.find_plugin('Audit')?.options.ignore).equal([
+    assert.deepEqual(seneca.find_plugin('Audit')?.options.ignore, [
       'plugin: define',
       'plugin: init',
     ])
 
     const s1 = Seneca({ legacy: false }).test().use(Audit, { ignore: [] })
     await s1.ready()
-    expect(s1.find_plugin('Audit')?.options.ignore).equal([])
+    assert.deepEqual(s1.find_plugin('Audit')?.options.ignore, [])
   })
 
   test('entity', async () => {
@@ -207,12 +207,12 @@ describe('audit', () => {
     await seneca.entity('sys/item').data$({ who: 'bob' }).save$()
     await seneca.entity('sys/other').save$({ who: 'carol' })
 
-    expect(records.length).equal(2)
-    expect(records.map((r) => r.msg.ent.data$(false).who)).equal([
+    assert.equal(records.length, 2)
+    assert.deepEqual(records.map((r) => r.msg.ent.data$(false).who), [
       'alice',
       'bob',
     ])
-    expect(records[0].msg.ent.canon$({ object: true })).include({
+    assert.partialDeepStrictEqual(records[0].msg.ent.canon$({ object: true }), {
       base: 'sys',
       name: 'item',
     })

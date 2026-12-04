@@ -40,7 +40,6 @@
     "node": ">=24"
   },
   "devDependencies": {
-    "@hapi/code": "^9.0.3",
     "@seneca/doc": "^9.0.0",
     "@seneca/entity": "^29.0.0",
     "@seneca/maintain": "^0.1.0",

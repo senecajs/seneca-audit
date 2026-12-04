@@ -17,3 +17,8 @@ First published version.
 - Tests cover the audit hook on Seneca 4: intercepted patterns,
   `include` and `exclude` lists, prior calls, the `ignore` list and
   entity saves.
+- The tests use `node:assert/strict` instead of `@hapi/code`, which is
+  removed. `equal` is `equal` or `deepEqual`, `exist` is a null check,
+  `string` checks the type, and `include` is `partialDeepStrictEqual`.
+  The 8 tests are the same. The repository has an `.nvmrc` that selects
+  Node.js 24.
