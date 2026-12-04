@@ -22,3 +22,6 @@ First published version.
   `string` checks the type, and `include` is `partialDeepStrictEqual`.
   The 8 tests are the same. The repository has an `.nvmrc` that selects
   Node.js 24.
+- The package leaves out `dist/tsconfig.tsbuildinfo`, which the build
+  writes next to the tracked build output. The release check refused to
+  pack the untracked file.
